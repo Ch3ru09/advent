@@ -42,4 +42,4 @@ with open(path, "r", encoding="utf-8") as file:
     print(answer)
 
 
-# 192262290
+# * 192262290
