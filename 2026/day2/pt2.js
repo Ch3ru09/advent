@@ -24,5 +24,5 @@ fs.readFile("./data.txt", "utf8", (_, data) => {
         previousColor = current;
     }
 
-    console.log(totalSteps, counts);
+    console.log(totalSteps);
 })
