@@ -14,16 +14,16 @@ fs.readFile("./data.txt", "utf8", (_, data) => {
             const currentChar = line.charAt(x);
             if (currentChar == ".") continue;
 
-            for (let k = Math.min(width-y-1, width-x-1); k > 0; k--) {
-                if (data[y+k].charAt(x+k) == ".") continue;
-                if (data[y].charAt(x+k) == ".") continue;
-                if (data[y+k].charAt(x) == ".") continue;
+            // for (let k = Math.min(width-y-1, width-x-1); k > 0; k--) {
+            //     if (data[y+k].charAt(x+k) == ".") continue;
+            //     if (data[y].charAt(x+k) == ".") continue;
+            //     if (data[y+k].charAt(x) == ".") continue;
 
-                totalSquares++;
-            }
+            //     totalSquares++;
+            // }
 
             for (let dy = 1; y+dy < width && x-dy >= 0; dy++) {
-                for (let dx = 1; y+dx < width && x+dx < width; dx++) {
+                for (let dx = 0; y+dx < width && x+dx < width; dx++) {
                     if (data[y+dy].charAt(x+dx) == ".") continue;
                     
                     // if (x-dy < 0 || y+dx >= width) continue;
@@ -39,6 +39,7 @@ fs.readFile("./data.txt", "utf8", (_, data) => {
         }
     })
     
+    console.log(totalSquares);
 })
 
 // * 2072
