@@ -54,18 +54,31 @@ fs.readFile("./test-data.txt", "utf8", (_err, data) => {
 function breathFirstSearchEdge(currentNodes, currentDistance, distances, seen, grid, edge) {
 	const newNodes = new Set();
 
+	let isCorner = false;
+
 	for (let node of currentNodes) {
-		if (currentDistance == 0 && grid.get(node).size == 2) {
-			distances.push(0);
+		const edges = grid.get(node).size;
+		if (currentDistance == 0 && edges < 4) {
+			if (edges == 2) {
+				distances.push(0, 0);
+				isCorner = true;
+			}
+			if (edges == 3) {
+				distances.push(0);
+			}
 			edge.add(node);
 		}
 		grid.get(node).values().forEach(nearest => {
 			if (seen.has(nearest)) return;
 			if (edge.has(nearest)) return;
-			if (grid.get(nearest).size < 3) {
-				edge.add(nearest);
-			}
-			if (grid.get(nearest).size == 2) {
+
+			if (grid.get(nearest).size == (isCorner ? 2 : 3)) {
+				let count = 0;
+				for (let check of grid.get(nearest).values()) {
+					console.log(check, currentNodes);
+					if (currentNodes.has(check)) count++;
+					if (count > 1) { return; };
+				}
 				distances.push(currentDistance + 1);
 				return;
 			}
@@ -73,6 +86,8 @@ function breathFirstSearchEdge(currentNodes, currentDistance, distances, seen, g
 			newNodes.add(nearest);
 		});
 	}
+
+
 
 	if (distances.length >= 4) {
 		return distances;
