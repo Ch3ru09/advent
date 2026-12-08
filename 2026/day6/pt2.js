@@ -1,7 +1,7 @@
 import fs from "fs";
 
-fs.readFile("./test-data.txt", "utf8", (_err, data) => {
-    // fs.readFile("./data.txt", "utf8", (_err, data) => {
+// fs.readFile("./test-data.txt", "utf8", (_err, data) => {
+fs.readFile("./data.txt", "utf8", (_err, data) => {
     const grid = new Map();
 
     data.split(/\r?\n/).forEach((line) => {
@@ -29,39 +29,40 @@ fs.readFile("./test-data.txt", "utf8", (_err, data) => {
     }
 
 
-    const coord1 = [11, 20];
-    const coord2 = [10, 22];
-    const coord3 = [12, 20];
-    const point = 7;
+    // const coord1 = [11, 20];
+    // const coord2 = [10, 22];
+    // const coord3 = [12, 20];
+    // const point = 7;
 
     // const coord1 = [47, 30];
     // const coord2 = [29, 59];
     // const coord3 = [56, 35];
-    // const point = 2026;
+    const point = 2026;
 
-    const locations = [];
+    const locations = [-1, -1, -1, -1];
 
+    const firstLine = [];
     const secondLine = [];
-    getLine(origin, origin, 0, 0, point, locations, grid, secondLine);
-    let x = 0;
-    let y = 1;
+    getFirstLine(origin, origin, 0, 0, point, locations, grid, secondLine, firstLine);
+    getLines(secondLine, firstLine, 1, point, locations, grid);
 
-    const nextLine = [];
-    while (y < secondLine.length && )
+    console.log(locations);
+
 });
 
-function getLine(currentNode, lastNode, x, y, point, locations, grid, secondLine) {
+function getFirstLine(currentNode, lastNode, x, y, point, locations, grid, secondLine, firstLine) {
     const newNodes = [...grid.get(currentNode)];
+    firstLine.push(currentNode);
 
     if (newNodes.length == 2 && secondLine.length == 0) {
         if (currentNode < 4) {
             locations[currentNode] = [x, y];
         }
         if (currentNode == point) {
-            locations[4] = [x, y];
+            locations[3] = [x, y];
         }
         secondLine.push(newNodes[0]);
-        return getLine(newNodes[1], currentNode, x + 1, y, point, locations, grid, secondLine);
+        return getFirstLine(newNodes[1], currentNode, x + 1, y, point, locations, grid, secondLine, firstLine);
     }
 
     for (let i = 0; i < newNodes.length; i++) {
@@ -75,14 +76,14 @@ function getLine(currentNode, lastNode, x, y, point, locations, grid, secondLine
         };
 
         if (newNode < 4) {
-            locations[newNode] = [x + 1, y];
+            locations[newNode - 1] = [x + 1, y];
         }
         if (newNode == point) {
             locations[4] = [x + 1, y];
         }
 
-
         if (edges.length == 2) {
+            firstLine.push(newNode);
             if (edges[0] == currentNode) {
                 secondLine.push(edges[1]);
                 return secondLine;
@@ -90,9 +91,39 @@ function getLine(currentNode, lastNode, x, y, point, locations, grid, secondLine
             secondLine.push[edges[0]];
             return secondLine;
         }
+
+        return getFirstLine(newNode, currentNode, x + 1, y, point, locations, grid, secondLine, firstLine);
     }
 
     if (locations.length >= 4) return;
 
     return secondLine;
 }
+
+function getLines(currentLine, lastLine, y, point, locations, grid) {
+    const nextline = [];
+    for (let x = 0; x < currentLine.length; x++) {
+        const node = currentLine[x];
+
+        if (y < currentLine.length - 1) {
+            grid.get(node).forEach(edge => {
+
+                console.log(x, edge, currentLine[x - 1], currentLine[x + 1], lastLine[x]);
+                if (edge == lastLine[x]) return;
+                if (currentLine[x + 1] && edge == currentLine[x + 1]) return;
+                if (currentLine[x - 1] && edge == currentLine[x - 1]) return;
+
+                nextline.push(edge);
+            });
+        }
+
+        if (node < 4) {
+            locations[node - 1] = [x, y];
+        }
+        if (node == point) {
+            locations[3] = [x, y];
+        }
+        if (!locations.includes(-1)) return;
+    }
+    // getLines(nextline, currentLine, y + 1, point, locations, grid);
+};
