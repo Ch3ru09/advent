@@ -43,10 +43,10 @@ fs.readFile("./data.txt", "utf8", (_err, data) => {
 
     const firstLine = [];
     const secondLine = [];
-    getFirstLine(origin, origin, 0, 0, point, locations, grid, secondLine, firstLine);
-    getLines(secondLine, firstLine, 1, point, locations, grid);
 
-    console.log(locations);
+    getFirstLine(origin, origin, 0, 0, point, locations, grid, secondLine, firstLine);
+    console.log(firstLine, secondLine);
+    getLines(secondLine, firstLine, 1, point, locations, grid);
 
 });
 
@@ -62,14 +62,17 @@ function getFirstLine(currentNode, lastNode, x, y, point, locations, grid, secon
             locations[3] = [x, y];
         }
         secondLine.push(newNodes[0]);
+
         return getFirstLine(newNodes[1], currentNode, x + 1, y, point, locations, grid, secondLine, firstLine);
     }
 
+    let nextNode;
     for (let i = 0; i < newNodes.length; i++) {
         const newNode = newNodes[i];
         if (newNode == lastNode) continue;
 
         const edges = [...grid.get(newNode)];
+
         if (edges.length > 3) {
             secondLine.push(newNode);
             continue;
@@ -92,12 +95,12 @@ function getFirstLine(currentNode, lastNode, x, y, point, locations, grid, secon
             return secondLine;
         }
 
-        return getFirstLine(newNode, currentNode, x + 1, y, point, locations, grid, secondLine, firstLine);
+        nextNode = newNode;
     }
 
     if (locations.length >= 4) return;
 
-    return secondLine;
+    return getFirstLine(nextNode, currentNode, x + 1, y, point, locations, grid, secondLine, firstLine);
 }
 
 function getLines(currentLine, lastLine, y, point, locations, grid) {
@@ -108,7 +111,7 @@ function getLines(currentLine, lastLine, y, point, locations, grid) {
         if (y < currentLine.length - 1) {
             grid.get(node).forEach(edge => {
 
-                console.log(x, edge, currentLine[x - 1], currentLine[x + 1], lastLine[x]);
+                // console.log(x, edge, currentLine[x - 1], currentLine[x + 1], lastLine[x]);
                 if (edge == lastLine[x]) return;
                 if (currentLine[x + 1] && edge == currentLine[x + 1]) return;
                 if (currentLine[x - 1] && edge == currentLine[x - 1]) return;
