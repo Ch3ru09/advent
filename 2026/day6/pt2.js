@@ -1,97 +1,98 @@
 import fs from "fs";
 
 fs.readFile("./test-data.txt", "utf8", (_err, data) => {
-	// fs.readFile("./data.txt", "utf8", (_err, data) => {
-	const grid = new Map();
+    // fs.readFile("./data.txt", "utf8", (_err, data) => {
+    const grid = new Map();
 
-	data.split(/\r?\n/).forEach((line) => {
-		const nodes = line.split("-");
-		const baseNode = Number(nodes[0]);
-		for (let otherNode of nodes[1].split(",")) {
-			otherNode = Number(otherNode);
-			if (!grid.has(baseNode)) {
-				grid.set(baseNode, new Set([otherNode]));
-			}
-			if (!grid.has(otherNode)) {
-				grid.set(otherNode, new Set([baseNode]));
-			}
+    data.split(/\r?\n/).forEach((line) => {
+        const nodes = line.split("-");
+        const baseNode = Number(nodes[0]);
+        for (let otherNode of nodes[1].split(",")) {
+            otherNode = Number(otherNode);
+            if (!grid.has(baseNode)) {
+                grid.set(baseNode, new Set([otherNode]));
+            }
+            if (!grid.has(otherNode)) {
+                grid.set(otherNode, new Set([baseNode]));
+            }
 
-			grid.get(baseNode).add(otherNode);
-			grid.get(otherNode).add(baseNode);
-		}
-	});
+            grid.get(baseNode).add(otherNode);
+            grid.get(otherNode).add(baseNode);
+        }
+    });
 
-	const coord1 = [11, 20];
-	const coord2 = [10, 22];
-	const coord3 = [12, 20];
-	const origin = 7;
-
-	// const coord1 = [47, 30];
-	// const coord2 = [29, 59];
-	// const coord3 = [56, 35];
-	// const origin = 2026;
+    let origin;
+    for (let [node, edge] of grid.entries()) {
+        if (edge.size > 2) continue;
+        origin = node;
+        break;
+    }
 
 
-	const seen = new Set();
+    const coord1 = [11, 20];
+    const coord2 = [10, 22];
+    const coord3 = [12, 20];
+    const point = 7;
 
-	const dist = breathFirstSearchEdge(new Set([origin]), 0, [], seen, grid, new Set());
-	const dist1 = breathFirstSearchEdge(new Set([1]), 0, [], seen, grid, new Set());
-	const dist2 = breathFirstSearchEdge(new Set([2]), 0, [], seen, grid, new Set());
-	const dist3 = breathFirstSearchEdge(new Set([3]), 0, [], seen, grid, new Set());
+    // const coord1 = [47, 30];
+    // const coord2 = [29, 59];
+    // const coord3 = [56, 35];
+    // const point = 2026;
 
-	console.log(dist, dist1, dist2, dist3);
+    const locations = [];
+
+    const secondLine = [];
+    getLine(origin, origin, 0, 0, point, locations, grid, secondLine);
+    let x = 0;
+    let y = 1;
+
+    const nextLine = [];
+    while (y < secondLine.length && )
 });
 
-/**
- * 
- * @param {Set<number>} currentNodes
- * @param {number} currentDistance
- * @param {number[]} distances 
- * @param {Set<number>} seen 
- * @param {Map<number, Set<number>>} grid 
- * @returns {number[]}
- */
-function breathFirstSearchEdge(currentNodes, currentDistance, distances, seen, grid, edge) {
-	const newNodes = new Set();
+function getLine(currentNode, lastNode, x, y, point, locations, grid, secondLine) {
+    const newNodes = [...grid.get(currentNode)];
 
-	let isCorner = false;
+    if (newNodes.length == 2 && secondLine.length == 0) {
+        if (currentNode < 4) {
+            locations[currentNode] = [x, y];
+        }
+        if (currentNode == point) {
+            locations[4] = [x, y];
+        }
+        secondLine.push(newNodes[0]);
+        return getLine(newNodes[1], currentNode, x + 1, y, point, locations, grid, secondLine);
+    }
 
-	for (let node of currentNodes) {
-		const edges = grid.get(node).size;
-		if (currentDistance == 0 && edges < 4) {
-			if (edges == 2) {
-				distances.push(0, 0);
-				isCorner = true;
-			}
-			if (edges == 3) {
-				distances.push(0);
-			}
-			edge.add(node);
-		}
-		grid.get(node).values().forEach(nearest => {
-			if (seen.has(nearest)) return;
-			if (edge.has(nearest)) return;
+    for (let i = 0; i < newNodes.length; i++) {
+        const newNode = newNodes[i];
+        if (newNode == lastNode) continue;
 
-			if (grid.get(nearest).size == (isCorner ? 2 : 3)) {
-				let count = 0;
-				for (let check of grid.get(nearest).values()) {
-					console.log(check, currentNodes);
-					if (currentNodes.has(check)) count++;
-					if (count > 1) { return; };
-				}
-				distances.push(currentDistance + 1);
-				return;
-			}
+        const edges = [...grid.get(newNode)];
+        if (edges.length > 3) {
+            secondLine.push(newNode);
+            continue;
+        };
 
-			newNodes.add(nearest);
-		});
-	}
+        if (newNode < 4) {
+            locations[newNode] = [x + 1, y];
+        }
+        if (newNode == point) {
+            locations[4] = [x + 1, y];
+        }
 
 
+        if (edges.length == 2) {
+            if (edges[0] == currentNode) {
+                secondLine.push(edges[1]);
+                return secondLine;
+            }
+            secondLine.push[edges[0]];
+            return secondLine;
+        }
+    }
 
-	if (distances.length >= 4) {
-		return distances;
-	}
+    if (locations.length >= 4) return;
 
-	return breathFirstSearchEdge(newNodes, currentDistance + 1, distances, currentNodes, grid, edge);
+    return secondLine;
 }
