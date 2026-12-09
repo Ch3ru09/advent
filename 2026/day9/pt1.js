@@ -5,131 +5,153 @@ const allTraces = new Set(["|", "-", "F", "7", "L", "J"]);
 fs.readFile("./test-data.txt", "utf8", (_err, data) => {
   const costs = { "|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13 };
 
+  const checked = [];
+
   const grid = data.split("\r\n").map((row, y) => {
     return row.split("").map((item, x) => {
       if (x == 0) {
         if (y == 0) {
+          checked.push([x, y]);
           return "F";
         }
         if (y == row.length - 1) {
+          checked.push([x, y]);
           return "L";
         }
       }
       if (x == row.length - 1) {
         if (y == 0) {
+          checked.push([x, y]);
           return "7";
         }
         if (y == row.length - 1) {
+          checked.push([x, y]);
           return "J";
         }
       }
 
       switch (item) {
-        case "#":
-          return "#";
         case ".":
-          return new Set(allTraces);
+          const create = new Set(allTraces);
+          if (y == 0) {
+            create.diffe;
+          }
+          return;
         default:
+          checked.push([x, y]);
           return item;
       }
     });
   });
 
-  while (true) {
-    let noChange = true;
-
-    grid.forEach((row, y) => {
-      row.forEach((item, x) => {
-        if (typeof item == "string") return;
-
-        noChange = checkCompatibility(x, y, item, grid);
-      });
-    });
-
-    if (noChange) break;
+  for (let [coordX, coordY] of checked) {
+    propagate(coordX, coordY, grid);
   }
-  console.log(grid);
 
+  console.log(grid);
 });
 
-function checkCompatibility(x, y, item, grid) {
-  const possible = item;
-  let noChange = true;
+function propagate(x, y, grid) {
+  const item = grid[y][x];
+  if (typeof item != "string") return;
+  let top, bottom, left, right;
 
-  if (!checkAbove(x, y, grid) && possible.has("L") && possible.has("J") && possible.has("|")) {
-    possible.delete("L");
-    possible.delete("J");
-    possible.delete("|");
-    noChange = false;
+  switch (item) {
+    case "F":
+      [top, bottom, left, right] = [
+        new Set(["|", "F", "7"]),
+        new Set(["-", "F", "7"]),
+        new Set(["-", "F", "L"]),
+        new Set(["|", "F", "L"])
+      ];
+      break;
+    case "7":
+      [top, bottom, left, right] = [
+        new Set(["|", "F", "7"]),
+        new Set(["-", "F", "7"]),
+        new Set(["|", "J", "7"]),
+        new Set(["-", "J", "7"]),
+      ];
+      break;
+    case "L":
+      [top, bottom, left, right] = [
+        new Set(["-", "L", "J"]),
+        new Set(["|", "L", "J"]),
+        new Set(["-", "L", "F"]),
+        new Set(["|", "L", "F"]),
+      ];
+      break;
+    case "J":
+      [top, bottom, left, right] = [
+        new Set(["-", "L", "J"]),
+        new Set(["|", "L", "J"]),
+        new Set(["|", "7", "J"]),
+        new Set(["-", "7", "J"]),
+      ];
+      break;
+    case "|":
+      [top, bottom, left, right] = [
+        new Set(["-", "L", "J"]),
+        new Set(["-", "7", "F"]),
+        new Set(["-", "F", "L"]),
+        new Set(["-", "7", "J"]),
+      ];
+      break;
+    case "-":
+      [top, bottom, left, right] = [
+        new Set(["|", "7", "F"]),
+        new Set(["|", "L", "J"]),
+        new Set(["|", "7", "J"]),
+        new Set(["|", "F", "L"]),
+      ];
+      break;
+    case "#":
+      [top, bottom, left, right] = [
+        new Set(["|", "7", "F"]),
+        new Set(["|", "L", "J"]),
+        new Set(["-", "F", "L"]),
+        new Set(["-", "7", "J"]),
+      ];
   }
-  if (!checkBelow(x, y, grid) && possible.has("F") && possible.has("7") && possible.has("|")) {
-    possible.delete("F");
-    possible.delete("7");
-    possible.delete("|");
-    noChange = false;
+
+  if (y > 0) {
+    let above = grid[y - 1][x];
+    if (typeof above != "string") {
+      above = above.difference(top);
+      if (above.size == 1) {
+        grid[y - 1][x] = above.values().next().value;
+        propagate(x, y - 1, grid);
+      }
+    }
   }
-  if (!checkLeft(x, y, grid) && possible.has("-") && possible.has("J") && possible.has("J")) {
-    possible.delete("-");
-    possible.delete("7");
-    possible.delete("J");
-    noChange = false;
+  if (y < grid.length - 1) {
+    let below = grid[y + 1][x];
+    if (typeof below != "string") {
+      below = below.difference(bottom);
+      if (below.size == 1) {
+        grid[y + 1][x] = below.values().next().value;
+        propagate(x, y + 1, grid);
+      }
+    }
   }
-  if (!checkRight(x, y, grid) && possible.has("-") && possible.has("F") && possible.has("L")) {
-    possible.delete("-");
-    possible.delete("F");
-    possible.delete("L");
-    noChange = false;
+  if (x > 0) {
+    let toLeft = grid[y][x - 1];
+    if (typeof toLeft != "string") {
+      toLeft = toLeft.difference(left);
+      if (toLeft.size == 1) {
+        grid[y][x - 1] = toLeft.values().next().value;
+        propagate(x - 1, y, grid);
+      }
+    }
   }
-
-  if (possible.size <= 1) {
-    grid[y][x] = possible.values().next().value;
+  if (x < grid.length - 1) {
+    let toRight = grid[y][x + 1];
+    if (typeof toRight != "string") {
+      toRight = toRight.difference(right);
+      if (toRight.size == 1) {
+        grid[y][x + 1] = toRight.values().next().value;
+        propagate(x + 1, y, grid);
+      }
+    }
   }
-
-  return noChange;
-}
-
-function checkAbove(x, y, grid) {
-  if (!grid[y - 1]) return false;
-
-  const above = grid[y - 1][x];
-  if (typeof above != "string") return true;
-
-  if (["F", "|", "7"].includes(above)) {
-    return true;
-  }
-  return false;
-}
-
-function checkBelow(x, y, grid) {
-  if (!grid[y + 1]) return false;
-
-  const below = grid[y + 1][x];
-  if (typeof below != "string") return true;
-
-  if (["J", "|", "L"].includes(below)) {
-    return true;
-  }
-  return false;
-}
-
-function checkLeft(x, y, grid) {
-  if (!grid[y][x - 1]) return false;
-
-  const left = grid[y][x - 1];
-  if (typeof left != "string") return true;
-  if (["-", "F", "L"].includes(left)) {
-    return true;
-  }
-  return false;
-}
-
-function checkRight(x, y, grid) {
-  if (!grid[y][x + 1]) return false;
-
-  const right = grid[y][x + 1];
-  if (typeof right != "string") return true;
-  if (["J", "-", "7"].includes(right)) {
-    return true;
-  }
-  return false;
 }
