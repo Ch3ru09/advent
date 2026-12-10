@@ -1,7 +1,8 @@
 import fs from "fs";
 import Queue from "./Queue.js";
 
-fs.readFile("./test-data.txt", "utf8", (_err, data) => {
+// fs.readFile("./test-data.txt", "utf8", (_err, data) => {
+fs.readFile("./data.txt", "utf8", (_err, data) => {
   let total = 0;
   const grids = data.split("\r\n\r\n").map((grid) => {
     const robots = [];
@@ -16,10 +17,20 @@ fs.readFile("./test-data.txt", "utf8", (_err, data) => {
     return [robots, shelters, grid];
   });
 
-  const test = bfs(grids[0][0][0][0], grids[0][0][0][1], grids[0][2]);
-  console.log(test);
+  const counts = grids.map((grid) => {
+    let gridCount = 0;
+    for (const [robotX, robotY] of grid[0]) {
+      const dist = bfs(robotX, robotY, grid[2]);
+      gridCount += dist;
+    }
+    return gridCount;
+  });
+
+  console.log(counts.reduce((a, b) => a * b));
 
 });
+
+// * 69670379520
 
 function bfs(startX, startY, grid) {
   const checked = new Set();
