@@ -2,7 +2,8 @@ import fs from "fs";
 
 const allTraces = new Set(["|", "-", "F", "7", "L", "J"]);
 
-fs.readFile("./test-data.txt", "utf8", (_err, data) => {
+// fs.readFile("./test-data.txt", "utf8", (_err, data) => {
+fs.readFile("./data.txt", "utf8", (_err, data) => {
   const costs = { "|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13 };
 
   const checked = [];
@@ -32,11 +33,24 @@ fs.readFile("./test-data.txt", "utf8", (_err, data) => {
 
       switch (item) {
         case ".":
-          const create = new Set(allTraces);
+          let create = new Set(allTraces);
           if (y == 0) {
-            create.diffe;
+            create = create.difference(new Set(["|", "L", "J"]));
           }
-          return;
+          if (x == 0) {
+            create = create.difference(new Set(["-", "7", "J"]));
+          }
+          if (y == row.length - 1) {
+            create = create.difference(new Set(["|", "7", "F"]));
+          }
+          if (x == row.length - 1) {
+            create = create.difference(new Set(["-", "L", "F"]));
+          }
+          if (create.size == 1) {
+            create = create.values().next().value;
+            checked.push([x, y]);
+          }
+          return create;
         default:
           checked.push([x, y]);
           return item;
@@ -44,11 +58,24 @@ fs.readFile("./test-data.txt", "utf8", (_err, data) => {
     });
   });
 
+
   for (let [coordX, coordY] of checked) {
     propagate(coordX, coordY, grid);
   }
 
-  console.log(grid);
+  let sum = 0;
+  grid.forEach((row, y) => {
+    row.forEach((item, x) => {
+      if (typeof item != "string") return;
+      if (item == "#") return;
+
+      const factor = 1 + y + x * 1000;
+      sum += costs[item] * factor;
+    });
+  });
+
+  console.log(sum);
+
 });
 
 function propagate(x, y, grid) {
@@ -117,9 +144,9 @@ function propagate(x, y, grid) {
   if (y > 0) {
     let above = grid[y - 1][x];
     if (typeof above != "string") {
-      above = above.difference(top);
-      if (above.size == 1) {
-        grid[y - 1][x] = above.values().next().value;
+      grid[y - 1][x] = above.difference(top);
+      if (grid[y - 1][x].size == 1) {
+        grid[y - 1][x] = grid[y - 1][x].values().next().value;
         propagate(x, y - 1, grid);
       }
     }
@@ -127,9 +154,9 @@ function propagate(x, y, grid) {
   if (y < grid.length - 1) {
     let below = grid[y + 1][x];
     if (typeof below != "string") {
-      below = below.difference(bottom);
-      if (below.size == 1) {
-        grid[y + 1][x] = below.values().next().value;
+      grid[y + 1][x] = below.difference(bottom);
+      if (grid[y + 1][x].size == 1) {
+        grid[y + 1][x] = grid[y + 1][x].values().next().value;
         propagate(x, y + 1, grid);
       }
     }
@@ -137,9 +164,9 @@ function propagate(x, y, grid) {
   if (x > 0) {
     let toLeft = grid[y][x - 1];
     if (typeof toLeft != "string") {
-      toLeft = toLeft.difference(left);
-      if (toLeft.size == 1) {
-        grid[y][x - 1] = toLeft.values().next().value;
+      grid[y][x - 1] = toLeft.difference(left);
+      if (grid[y][x - 1].size == 1) {
+        grid[y][x - 1] = grid[y][x - 1].values().next().value;
         propagate(x - 1, y, grid);
       }
     }
@@ -147,11 +174,13 @@ function propagate(x, y, grid) {
   if (x < grid.length - 1) {
     let toRight = grid[y][x + 1];
     if (typeof toRight != "string") {
-      toRight = toRight.difference(right);
-      if (toRight.size == 1) {
-        grid[y][x + 1] = toRight.values().next().value;
+      grid[y][x + 1] = toRight.difference(right);
+      if (grid[y][x + 1].size == 1) {
+        grid[y][x + 1] = grid[y][x + 1].values().next().value;
         propagate(x + 1, y, grid);
       }
     }
   }
 }
+
+// * 8026956382
