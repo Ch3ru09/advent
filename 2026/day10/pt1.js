@@ -30,8 +30,6 @@ fs.readFile("./data.txt", "utf8", (_err, data) => {
 
 });
 
-// * 69670379520
-
 function bfs(startX, startY, grid) {
   const checked = new Set();
   // top, bottom, left, right
@@ -55,3 +53,4 @@ function bfs(startX, startY, grid) {
   }
 }
 
+// * 69670379520
